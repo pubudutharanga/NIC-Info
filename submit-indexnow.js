@@ -16,6 +16,7 @@ const data = JSON.stringify({
     "https://nicinfo.vercel.app/how-nic-works",
     "https://nicinfo.vercel.app/excel-nic-formula",
     "https://nicinfo.vercel.app/nic-check-digit",
+    "https://nicinfo.vercel.app/ai-assistant",
     "https://nicinfo.vercel.app/guidelines.html"
   ]
 });

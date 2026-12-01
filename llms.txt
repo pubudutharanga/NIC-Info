@@ -7,7 +7,15 @@
 - [NIC Info — Sri Lankan NIC Decoder](https://nicinfo.vercel.app/) — Main application & NIC decoder tool
 - [Sri Lanka ID Card Check Online](https://nicinfo.vercel.app/id-number-check) — Verify format, check ID number details, voter status & conversion
 - [NIC Age Calculator Sri Lanka](https://nicinfo.vercel.app/nic-age-calculator) — Exact age in years/months/days, total days lived & birthday countdown
+- [NIC to Birthday Converter](https://nicinfo.vercel.app/nic-to-birthday) — Find birthday, weekday, age & gender from any Sri Lankan ID number
+- [Old to New NIC Converter](https://nicinfo.vercel.app/old-to-new-nic) — Convert 9-digit V/X NICs to 12-digit format and vice versa
+- [NIC from DOB (Reverse Lookup)](https://nicinfo.vercel.app/nic-from-dob) — Generate old & new NIC number structure from date of birth & gender
+- [How Sri Lanka NIC Works](https://nicinfo.vercel.app/how-nic-works) — Technical guide to year, day-of-year, +500 female offset & leap-year rules
+- [NIC to DOB Excel Formula](https://nicinfo.vercel.app/excel-nic-formula) — Copy-paste Excel & Google Sheets formulas to decode NIC numbers in bulk
+- [NIC Check Digit & V vs X](https://nicinfo.vercel.app/nic-check-digit) — Explanation of V/X voter suffix and 12-digit modulo-11 check digit
 - [AI NIC Assistant](https://nicinfo.vercel.app/ai-assistant) — AI-powered chat interface for NIC decoding & questions
+- [Sinhala NIC Decoder (සිංහල)](https://nicinfo.vercel.app/si/) — Sri Lankan NIC decoder in Sinhala
+- [Tamil NIC Decoder (தமிழ்)](https://nicinfo.vercel.app/ta/) — Sri Lankan NIC decoder in Tamil
 - [Usage Guidelines & Verification Standards](https://nicinfo.vercel.app/guidelines.html) — NIC format specifications & conversion protocols
 - [Privacy Notice & Data Protection](https://nicinfo.vercel.app/privacy.html) — Zero-data retention policy
 - [Terms of Service & Operating Policy](https://nicinfo.vercel.app/policy.html) — Terms of use
@@ -184,4 +192,4 @@ This tool is for informational and educational purposes only. It is not affiliat
 **Developer**: [pubudu-tharanga.vercel.app](https://pubudu-tharanga.vercel.app)
 **Source Code**: [github.com/pubudutharanga/NIC-Info](https://github.com/pubudutharanga/NIC-Info)
 
-**Last Updated**: September 2026
+**Last Updated**: December 2026

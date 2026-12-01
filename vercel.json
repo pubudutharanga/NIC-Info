@@ -35,17 +35,34 @@
     {
       "source": "/nic-age-calculator",
       "destination": "/nic-age-calculator.html"
-    },
-    {
-      "source": "/si",
-      "destination": "/si/index.html"
-    },
-    {
-      "source": "/ta",
-      "destination": "/ta/index.html"
     }
   ],
   "redirects": [
+    {
+      "source": "/si",
+      "destination": "/si/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ta",
+      "destination": "/ta/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/nic-to-birthday",
+      "destination": "/nic-to-birthday",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/about",
+      "destination": "/how-nic-works",
+      "statusCode": 301
+    },
     {
       "source": "/si/nic-to-birthday",
       "destination": "/si/",
