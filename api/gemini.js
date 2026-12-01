@@ -1,10 +1,10 @@
 /**
- * NIC Info — Gemma 4 API Proxy (Vercel Serverless Function)
- * Securely proxies chat requests to Google AI Studio (Gemini API / Gemma 4 model).
+ * NIC Info — Gemini API Proxy (Vercel Serverless Function)
+ * Securely proxies chat requests to Google AI Studio (Gemini 3.1 Flash-Lite).
  * API key is stored in Vercel environment variables — never exposed to the client.
  */
 
-const GEMMA_MODEL = process.env.GEMMA_MODEL || 'gemma-4-26b-a4b-it';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM_PROMPT = `You are the NIC Info AI Assistant — a friendly, concise expert on Sri Lankan National Identity Cards (NICs). You help users understand NIC formats, interpret decoded NIC data, and learn about Sri Lanka's identity system.
@@ -45,7 +45,6 @@ function cleanModelOutput(rawText) {
   text = text.replace(/(?:^|\n)\s*[*•-]?\s*(?:Is it [^?\n]+\?|Does it follow [^?\n]+\?|Self-evaluation:?|Checklist:?)\s*(?:Yes|No|Checked|Pass|Done)[\s\S]*$/gi, '');
 
   // 3. Remove leading prompt echoes / scratchpads if model started with planning breakdown
-  // e.g. "• User says: ... \n * Intent: ... \n * Role: ..."
   if (/^\s*(?:[•*-]\s*)?(?:User says:|User query:|Intent:|Task:|Goal:|Persona:)/i.test(text)) {
     const quotedMatch = text.match(/"([^"\n]{10,}[\s\S]*?)"/);
     if (quotedMatch && quotedMatch[1] && (quotedMatch[1].includes('Hello') || quotedMatch[1].includes('NIC') || quotedMatch[1].includes('I\'m') || quotedMatch[1].includes('welcome') || quotedMatch[1].includes('help'))) {
@@ -83,8 +82,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Validate API key exists
-  const apiKey = process.env.GEMMA_API_KEY;
+  // Validate API key exists (supports GEMINI_API_KEY or legacy GEMMA_API_KEY)
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GEMMA_API_KEY;
   if (!apiKey) {
     return res.status(500).json({ error: 'API key not configured' });
   }
@@ -139,8 +138,8 @@ export default async function handler(req, res) {
       lastEntry.parts[0].text += '\n\n[Local NIC Decode Results — use this data in your response]:\n' + context.trim();
     }
 
-    // Call Gemma / Gemini model via Google AI Studio
-    const apiUrl = `${API_BASE}/${GEMMA_MODEL}:generateContent?key=${apiKey}`;
+    // Call Gemini 3.1 Flash-Lite via Google AI Studio
+    const apiUrl = `${API_BASE}/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
 
     const requestPayload = {
       system_instruction: {
@@ -187,7 +186,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      console.error('Gemma API error:', response.status, errorData);
+      console.error('Gemini API error:', response.status, errorData);
       return res.status(502).json({
         error: 'AI service temporarily unavailable',
         status: response.status
@@ -214,7 +213,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       text: generatedText,
-      source: 'gemma4'
+      source: 'gemini'
     });
 
   } catch (error) {

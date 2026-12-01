@@ -168,7 +168,7 @@ Developed by [Pubudu Tharanga](https://pubudu-tharanga.vercel.app), Software Dev
 The [AI NIC Assistant](https://nicinfo.vercel.app/ai-assistant) is an AI-powered chat interface that allows users to ask questions about Sri Lankan NIC numbers in natural language. It uses a hybrid dual-engine architecture:
 
 - **Local NIC Engine**: NIC numbers are always decoded client-side in the browser with zero latency. The local engine handles NIC detection, parsing, format conversion, age calculation, gender determination, and zodiac sign mapping — all without any server communication.
-- **Gemma 4 AI**: For conversational responses, explanations, and context enrichment, the assistant uses Google's Gemma 4 model via a secure server-side API proxy. The AI provides natural language explanations, fun facts, historical context, and detailed answers about NIC formats.
+- **Gemini 3.1 Flash-Lite**: For conversational responses, explanations, and context enrichment, the assistant uses Google's Gemini 3.1 Flash-Lite model via a secure server-side API proxy. The AI provides natural language explanations, fun facts, historical context, and detailed answers about NIC formats.
 
 ### Privacy Note
 NIC numbers are decoded locally and never sent to any AI service. Only the conversational context (questions and responses) is processed by the AI model.

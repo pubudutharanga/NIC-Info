@@ -1,6 +1,6 @@
 /**
  * NIC Info — AI Engine (Client-Side)
- * Hybrid intelligence: Local NIC decoding + Gemma 4 API for conversational AI.
+ * Hybrid intelligence: Local NIC decoding + Gemini 3.1 Flash-Lite API for conversational AI.
  * NIC numbers are ALWAYS decoded locally (never sent to API).
  */
 (function () {
@@ -225,19 +225,19 @@
   }
 
   /* ═══════════════════════════════════════════════════════
-     GEMMA 4 API CLIENT
+     GEMINI API CLIENT
      ═══════════════════════════════════════════════════════ */
 
-  var API_ENDPOINT = '/api/gemma';
+  var API_ENDPOINT = '/api/gemini';
   var API_TIMEOUT = 12000; // 12 seconds
 
   /**
-   * Call the Gemma 4 API via the Vercel serverless proxy.
+   * Call the Gemini API via the Vercel serverless proxy.
    * @param {Array} messages - Conversation history [{role, text}]
    * @param {string} context - Optional local decode context to inject
    * @returns {Promise<{text: string, source: string}>}
    */
-  async function callGemmaAPI(messages, context) {
+  async function callGeminiAPI(messages, context) {
     var controller = new AbortController();
     var timeoutId = setTimeout(function () { controller.abort(); }, API_TIMEOUT);
 
@@ -262,7 +262,7 @@
         .replace(/<\|channel\|?>thought[\s\S]*?<\|?channel\|?>/gi, '')
         .trim();
 
-      return { text: rawText, source: data.source || 'gemma4' };
+      return { text: rawText, source: data.source || 'gemini' };
     } catch (err) {
       clearTimeout(timeoutId);
       if (err.name === 'AbortError') {
@@ -384,7 +384,7 @@
       }
     }
 
-    // 4. Try Gemma 4 API
+    // 4. Try Gemini API
     var narrative = '';
     var source = nicResults.length > 0 ? 'hybrid' : 'ai';
     var isOffline = false;
@@ -396,7 +396,7 @@
       isOffline = true;
     } else {
       try {
-        var apiResult = await callGemmaAPI(apiMessages, context);
+        var apiResult = await callGeminiAPI(apiMessages, context);
         narrative = apiResult.text;
       } catch (err) {
         // API failed: use local fallback
