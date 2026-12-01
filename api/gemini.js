@@ -5,6 +5,12 @@
  */
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+const FALLBACK_MODELS = [...new Set([
+  GEMINI_MODEL,
+  'gemini-3.1-flash-lite-preview',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash'
+])];
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM_PROMPT = `You are the NIC Info AI Assistant — a friendly, concise expert on Sri Lankan National Identity Cards (NICs). You help users understand NIC formats, interpret decoded NIC data, and learn about Sri Lanka's identity system.
@@ -138,10 +144,8 @@ export default async function handler(req, res) {
       lastEntry.parts[0].text += '\n\n[Local NIC Decode Results — use this data in your response]:\n' + context.trim();
     }
 
-    // Call Gemini 3.1 Flash-Lite via Google AI Studio
-    const apiUrl = `${API_BASE}/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-
-    const requestPayload = {
+    // Call Gemini via Google AI Studio with retry + model fallback on 404/429/503
+    const basePayload = {
       system_instruction: {
         parts: [{ text: SYSTEM_PROMPT }]
       },
@@ -164,32 +168,59 @@ export default async function handler(req, res) {
       ]
     };
 
-    let response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestPayload)
-    });
+    let response = null;
+    let lastStatus = 502;
+    let lastErrorData = {};
 
-    // Fallback: If model endpoint rejects thinkingConfig with 400, retry cleanly without it
-    if (!response.ok && response.status === 400) {
-      const errClone = await response.clone().json().catch(() => ({}));
-      const errStr = JSON.stringify(errClone);
-      if (errStr.includes('thinking') || errStr.includes('thinkingConfig') || errStr.includes('thinking_level')) {
-        delete requestPayload.generationConfig.thinkingConfig;
+    for (const model of FALLBACK_MODELS) {
+      const apiUrl = `${API_BASE}/${model}:generateContent?key=${apiKey}`;
+      const payload = JSON.parse(JSON.stringify(basePayload));
+
+      for (let attempt = 0; attempt < 2; attempt++) {
         response = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestPayload)
+          body: JSON.stringify(payload)
         });
+
+        // Fallback: If model endpoint rejects thinkingConfig with 400, retry cleanly without it
+        if (!response.ok && response.status === 400) {
+          const errClone = await response.clone().json().catch(() => ({}));
+          const errStr = JSON.stringify(errClone);
+          if (errStr.includes('thinking') || errStr.includes('thinkingConfig') || errStr.includes('thinking_level')) {
+            delete payload.generationConfig.thinkingConfig;
+            response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          }
+        }
+
+        if (response.ok) break;
+
+        lastStatus = response.status;
+        lastErrorData = await response.json().catch(() => ({}));
+
+        // Transient overload/rate-limit: brief pause then retry once; 404: skip straight to next model
+        if ((response.status === 503 || response.status === 429) && attempt === 0) {
+          await new Promise(r => setTimeout(r, 400));
+          continue;
+        }
+        break;
       }
+
+      if (response && response.ok) break;
+
+      // Only fall back to next model on model-not-found (404) or transient availability issues (429, 503, 500)
+      if (![404, 429, 500, 503].includes(lastStatus)) break;
     }
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('Gemini API error:', response.status, errorData);
+    if (!response || !response.ok) {
+      console.error('Gemini API error:', lastStatus, lastErrorData);
       return res.status(502).json({
         error: 'AI service temporarily unavailable',
-        status: response.status
+        status: lastStatus
       });
     }
 

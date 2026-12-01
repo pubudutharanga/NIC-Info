@@ -229,7 +229,7 @@
      ═══════════════════════════════════════════════════════ */
 
   var API_ENDPOINT = '/api/gemini';
-  var API_TIMEOUT = 12000; // 12 seconds
+  var API_TIMEOUT = 20000; // 20 seconds
 
   /**
    * Call the Gemini API via the Vercel serverless proxy.
